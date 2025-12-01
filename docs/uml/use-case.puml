@@ -1,0 +1,73 @@
+@startuml Bank Saving System - Use Case
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as admin
+actor "Customer" as customer
+
+rectangle "Bank Saving System" {
+  
+  package "Customer Management" {
+    usecase "Create Customer" as UC1
+    usecase "View Customer List" as UC2
+    usecase "Update Customer" as UC3
+    usecase "Delete Customer" as UC4
+  }
+  
+  package "Deposito Type Management" {
+    usecase "Create Deposito Type" as UC5
+    usecase "View Deposito Types" as UC6
+    usecase "Update Deposito Type" as UC7
+    usecase "Delete Deposito Type" as UC8
+  }
+  
+  package "Account Management" {
+    usecase "Open Account" as UC9
+    usecase "View Account Details" as UC10
+    usecase "View Account List" as UC11
+    usecase "Close Account" as UC12
+  }
+  
+  package "Transaction Management" {
+    usecase "Deposit Money" as UC13
+    usecase "Withdraw Money" as UC14
+    usecase "View Transaction History" as UC15
+    usecase "Calculate Ending Balance" as UC16
+  }
+  
+  package "Authentication" {
+    usecase "Login" as UC17
+    usecase "Logout" as UC18
+  }
+}
+
+' Admin relationships
+admin --> UC1
+admin --> UC2
+admin --> UC3
+admin --> UC4
+admin --> UC5
+admin --> UC6
+admin --> UC7
+admin --> UC8
+admin --> UC9
+admin --> UC11
+admin --> UC12
+admin --> UC13
+admin --> UC14
+admin --> UC15
+admin --> UC17
+admin --> UC18
+
+' Customer relationships
+customer --> UC10 : "View own account"
+customer --> UC11 : "View own accounts"
+customer --> UC14 : "Request withdrawal"
+customer --> UC15 : "View own history"
+customer --> UC17
+customer --> UC18
+
+' Include relationships
+UC14 ..> UC16 : <<include>>
+
+@enduml

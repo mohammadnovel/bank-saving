@@ -1,0 +1,114 @@
+@startuml Bank Saving System - Class Diagram
+skinparam classAttributeIconSize 0
+
+class User {
+  +id: int
+  +name: string
+  +email: string
+  +identity_number: string
+  +phone: string
+  +password: string
+  --
+  +accounts(): HasMany
+  +roles(): BelongsToMany
+  +hasRole(role): bool
+}
+
+class Account {
+  +id: int
+  +user_id: int
+  +deposito_type_id: int
+  +balance: decimal
+  +open_date: date
+  +status: enum
+  --
+  +user(): BelongsTo
+  +depositoType(): BelongsTo
+  +transactions(): HasMany
+  +calculateEndingBalance(): float
+  +deposit(amount): void
+  +withdraw(date): array
+}
+
+class DepositoType {
+  +id: int
+  +name: string
+  +yearly_return: decimal
+  +min_duration_months: int
+  --
+  +accounts(): HasMany
+  +getMonthlyReturn(): float
+}
+
+class Transaction {
+  +id: int
+  +account_id: int
+  +type: enum
+  +amount: decimal
+  +balance_before: decimal
+  +balance_after: decimal
+  +transaction_date: datetime
+  +duration_months: int
+  +interest_earned: decimal
+  +notes: string
+  --
+  +account(): BelongsTo
+}
+
+class Role {
+  +id: int
+  +name: string
+  +guard_name: string
+  --
+  +users(): BelongsToMany
+  +permissions(): BelongsToMany
+}
+
+' Controllers
+class AuthController {
+  +login(request): JsonResponse
+  +logout(request): JsonResponse
+}
+
+class AccountController {
+  +index(): JsonResponse
+  +store(request): JsonResponse
+  +show(id): JsonResponse
+  +withdraw(request): JsonResponse
+}
+
+class TransactionController {
+  +index(accountId): JsonResponse
+  +deposit(request): JsonResponse
+}
+
+class UserController {
+  +index(): JsonResponse
+  +store(request): JsonResponse
+  +show(id): JsonResponse
+  +update(id, request): JsonResponse
+  +destroy(id): JsonResponse
+}
+
+class DepositoTypeController {
+  +index(): JsonResponse
+  +store(request): JsonResponse
+  +show(id): JsonResponse
+  +update(id, request): JsonResponse
+  +destroy(id): JsonResponse
+}
+
+' Relationships
+User "1" -- "*" Account : has
+Account "*" -- "1" DepositoType : belongs to
+Account "1" -- "*" Transaction : has
+User "*" -- "*" Role : has
+
+' Controller dependencies
+AuthController ..> User
+AccountController ..> Account
+TransactionController ..> Transaction
+UserController ..> User
+DepositoTypeController ..> DepositoType
+
+@enduml

@@ -1,0 +1,241 @@
+name: 'Account Management'
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/accounts
+    metadata:
+      custom: []
+      groupName: 'Account Management'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get all accounts'
+      description: 'Retrieve all accounts. Admin can see all accounts, customers can only see their own.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          [
+            {
+              "id": 1,
+              "user_id": 2,
+              "deposito_type_id": 1,
+              "balance": "10000000.00",
+              "open_date": "2023-06-01",
+              "status": "active",
+              "user": {
+                "id": 2,
+                "name": "Budi Santoso",
+                "email": "budi@example.com"
+              },
+              "deposito_type": {
+                "id": 1,
+                "name": "Gold Saver",
+                "yearly_return": "0.0600"
+              }
+            }
+          ]
+        headers: []
+        description: Success
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/accounts
+    metadata:
+      custom: []
+      groupName: 'Account Management'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Open a new account'
+      description: |-
+        Create a new deposito account. Customers can create accounts for themselves,
+        Admins can create accounts for any user.
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      deposito_type_id:
+        custom: []
+        name: deposito_type_id
+        description: 'The ID of the deposito type.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      balance:
+        custom: []
+        name: balance
+        description: 'The initial deposit amount.'
+        required: true
+        example: 10000000.0
+        type: number
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      user_id:
+        custom: []
+        name: user_id
+        description: 'The user ID (Admin only).'
+        required: false
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      deposito_type_id: 1
+      balance: 10000000.0
+      user_id: 2
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: |-
+          {
+            "message": "Account created",
+            "data": {
+              "id": 1,
+              "user_id": 2,
+              "deposito_type_id": 1,
+              "balance": "10000000.00",
+              "open_date": "2023-12-01",
+              "status": "active"
+            }
+          }
+        headers: []
+        description: Success
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/accounts/withdraw
+    metadata:
+      custom: []
+      groupName: 'Account Management'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Withdraw from account'
+      description: |-
+        Process withdrawal and close the account. Calculates the ending balance using the formula:
+        **Ending Balance = Starting Balance × Duration (months) × (Yearly Return / 12)**
+
+        This is a non-standard formula where ending_balance represents the interest earned,
+        and total_payout is the sum of principal + interest.
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      account_id:
+        custom: []
+        name: account_id
+        description: 'The ID of the account to withdraw from.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      withdraw_date:
+        custom: []
+        name: withdraw_date
+        description: 'Optional withdrawal date (defaults to today).'
+        required: false
+        example: '2023-12-01'
+        type: date
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      account_id: 1
+      withdraw_date: '2023-12-01'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+            "status": "success",
+            "data": {
+              "account_id": 1,
+              "start_balance": 10000000,
+              "duration_months": 6,
+              "yearly_return_rate": 0.06,
+              "ending_balance": 300000.00,
+              "total_payout": 10300000.00
+            }
+          }
+        headers: []
+        description: 'Success - 6 months, 6% return'
+      -
+        custom: []
+        status: 403
+        content: |-
+          {
+            "message": "Unauthorized"
+          }
+        headers: []
+        description: Unauthorized
+      -
+        custom: []
+        status: 422
+        content: |-
+          {
+            "message": "Account already closed"
+          }
+        headers: []
+        description: 'Account already closed'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

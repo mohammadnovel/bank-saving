@@ -1,0 +1,72 @@
+@startuml Bank Saving System - Sequence: Withdraw Money
+actor Customer
+participant "API Gateway" as API
+participant "AccountController" as Controller
+participant "Account Model" as Account
+participant "DepositoType Model" as DepositoType
+participant "Transaction Model" as Transaction
+database "Database" as DB
+
+Customer -> API: POST /api/accounts/withdraw\n{account_id, withdraw_date}
+activate API
+
+API -> Controller: withdraw(request)
+activate Controller
+
+Controller -> Controller: validate(request)
+note right: Validate account_id exists\nValidate withdraw_date format
+
+Controller -> Account: findOrFail(account_id)
+activate Account
+Account -> DB: SELECT * FROM accounts WHERE id = ?
+DB --> Account: account data
+Account --> Controller: Account instance
+deactivate Account
+
+Controller -> Controller: Check authorization
+note right: Admin can access all\nCustomer only own account
+
+alt Account already closed
+  Controller --> API: 422 Unprocessable Entity\n{"message": "Account already closed"}
+  API --> Customer: Error response
+else Account is active
+  
+  Controller -> Account: depositoType
+  activate Account
+  Account -> DepositoType: find(deposito_type_id)
+  activate DepositoType
+  DepositoType -> DB: SELECT * FROM deposito_types WHERE id = ?
+  DB --> DepositoType: deposito_type data
+  DepositoType --> Account: DepositoType instance
+  deactivate DepositoType
+  Account --> Controller: DepositoType instance
+  deactivate Account
+  
+  Controller -> Controller: Calculate duration (months)
+  note right: diffInMonths(open_date, withdraw_date)
+  
+  Controller -> Controller: Calculate ending balance
+  note right: ending_balance = \nstarting_balance × months × (yearly_return / 12)
+  
+  Controller -> Account: update(status = 'closed')
+  activate Account
+  Account -> DB: UPDATE accounts SET status = 'closed'
+  DB --> Account: success
+  Account --> Controller: updated
+  deactivate Account
+  
+  Controller -> Transaction: create(transaction_data)
+  activate Transaction
+  Transaction -> DB: INSERT INTO transactions
+  DB --> Transaction: transaction_id
+  Transaction --> Controller: Transaction instance
+  deactivate Transaction
+  
+  Controller --> API: 200 OK\n{status, data: {ending_balance, total_payout}}
+  API --> Customer: Success response with calculation
+end
+
+deactivate Controller
+deactivate API
+
+@enduml

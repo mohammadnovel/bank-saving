@@ -1,0 +1,37 @@
+@startuml Deposit Sequence Diagram
+actor Customer
+participant "API" as API
+participant "AccountController" as Controller
+participant "Account" as Account
+participant "Transaction" as Transaction
+database "Database" as DB
+
+Customer -> API: POST /api/accounts (deposit)
+activate API
+
+API -> Controller: store(request)
+activate Controller
+
+Controller -> Controller: validate(user_id, deposito_type_id, balance)
+
+Controller -> Account: create(account data)
+activate Account
+Account -> DB: INSERT INTO accounts
+DB --> Account: account created
+Account --> Controller: new account
+deactivate Account
+
+Controller -> Transaction: create(initial deposit)
+activate Transaction
+Transaction -> DB: INSERT INTO transactions
+DB --> Transaction: transaction created
+Transaction --> Controller: transaction
+deactivate Transaction
+
+Controller --> API: 201 Created with account details
+API --> Customer: Success with account info
+
+deactivate Controller
+deactivate API
+
+@enduml

@@ -1,0 +1,34 @@
+@startuml Bank Saving System - Use Case
+left to right direction
+actor "Admin" as admin
+actor "Customer" as customer
+
+rectangle "Bank Saving System" {
+  usecase "Login to System" as UC0
+  usecase "Manage Customers (CRUD)" as UC1
+  usecase "Manage Deposito Types (CRUD)" as UC2
+  usecase "Open Account" as UC3
+  usecase "Deposit Money" as UC4
+  usecase "Withdraw / Close Account" as UC5
+  usecase "View Account Balance" as UC6
+  usecase "View Transaction History" as UC7
+  usecase "Generate Reports" as UC8
+  usecase "View Dashboard" as UC9
+}
+
+admin --> UC0
+customer --> UC0
+
+admin --> UC1
+admin --> UC2
+admin --> UC3
+admin --> UC4
+admin --> UC5
+admin --> UC8
+admin --> UC9
+
+customer --> UC6
+customer --> UC7
+customer --> UC5 : "Request Withdrawal"
+
+@enduml

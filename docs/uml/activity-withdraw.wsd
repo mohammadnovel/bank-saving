@@ -1,0 +1,42 @@
+@startuml Withdraw Activity Diagram
+start
+
+:Receive withdrawal request;
+
+:Validate account_id and withdraw_date;
+
+if (Validation passed?) then (yes)
+  :Fetch account from database;
+  
+  if (Account exists?) then (yes)
+    if (Account status is active?) then (yes)
+      :Get deposito type details;
+      :Calculate duration in months;
+      
+      :Calculate ending balance using formula:
+      **endingBalance = startBalance × months × (yearlyReturn ÷ 12)**;
+      
+      :Create withdrawal transaction record;
+      :Update account status to 'closed';
+      :Set account balance to 0;
+      
+      :Return success response with:
+      - ending balance
+      - duration months
+      - interest earned;
+      
+      stop
+    else (no - already closed)
+      :Return error: Account already closed;
+      stop
+    endif
+  else (no)
+    :Return error: Account not found;
+    stop
+  endif
+else (no)
+  :Return validation errors;
+  stop
+endif
+
+@enduml

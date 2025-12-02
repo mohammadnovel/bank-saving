@@ -1,0 +1,133 @@
+@startuml Bank Saving System - ERD
+!define PK(x) <u>x</u>
+!define FK(x) <i>x</i>
+
+' hide the spot
+hide circle
+' avoid problems with angled crows feet
+skinparam linetype ortho
+
+entity "users" as e01 {
+  *PK(id) : bigint <<AUTO_INCREMENT>>
+  --
+  *uuid : varchar(36) <<UNIQUE>>
+  *name : varchar(255)
+  *email : varchar(255) <<UNIQUE>>
+  *password : varchar(255)
+  identity_number : varchar(50) <<UNIQUE>>
+  phone : varchar(20)
+  email_verified_at : timestamp NULL
+  remember_token : varchar(100)
+  created_at : timestamp DEFAULT CURRENT_TIMESTAMP
+  updated_at : timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  --
+  INDEX idx_uuid (uuid)
+  INDEX idx_email (email)
+  INDEX idx_identity_number (identity_number)
+}
+
+entity "roles" as e02 {
+  *PK(id) : bigint <<AUTO_INCREMENT>>
+  --
+  *name : varchar(255) <<UNIQUE>>
+  *guard_name : varchar(255)
+  created_at : timestamp DEFAULT CURRENT_TIMESTAMP
+  updated_at : timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  --
+  INDEX idx_name (name)
+}
+
+entity "model_has_roles" as e03 {
+  *FK(role_id) : bigint
+  *model_type : varchar(255)
+  *FK(model_id) : bigint
+  --
+  PRIMARY KEY (role_id, model_type, model_id)
+  INDEX idx_model_type_model_id (model_type, model_id)
+}
+
+entity "deposito_types" as e04 {
+  *PK(id) : bigint <<AUTO_INCREMENT>>
+  --
+  *uuid : varchar(36) <<UNIQUE>>
+  *name : varchar(100) <<UNIQUE>>
+  *yearly_return : decimal(5,4)
+  min_duration_months : int DEFAULT 1
+  created_at : timestamp DEFAULT CURRENT_TIMESTAMP
+  updated_at : timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  --
+  INDEX idx_uuid (uuid)
+  INDEX idx_name (name)
+  INDEX idx_yearly_return (yearly_return)
+}
+
+entity "accounts" as e05 {
+  *PK(id) : bigint <<AUTO_INCREMENT>>
+  --
+  *uuid : varchar(36) <<UNIQUE>>
+  *FK(user_id) : bigint
+  *FK(deposito_type_id) : bigint
+  account_number : varchar(20) <<UNIQUE, GENERATED>>
+  *balance : decimal(15,2) DEFAULT 0
+  *open_date : date
+  *status : enum('active', 'closed') DEFAULT 'active'
+  created_at : timestamp DEFAULT CURRENT_TIMESTAMP
+  updated_at : timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  --
+  INDEX idx_uuid (uuid)
+  INDEX idx_user_id (user_id)
+  INDEX idx_deposito_type_id (deposito_type_id)
+  INDEX idx_account_number (account_number)
+  INDEX idx_status (status)
+  INDEX idx_open_date (open_date)
+}
+
+entity "transactions" as e06 {
+  *PK(id) : bigint <<AUTO_INCREMENT>>
+  --
+  *uuid : varchar(36) <<UNIQUE>>
+  *FK(account_id) : bigint
+  *type : enum('deposit', 'withdraw')
+  *amount : decimal(15,2)
+  *balance_after : decimal(15,2)
+  *transaction_date : timestamp DEFAULT CURRENT_TIMESTAMP
+  duration_months : int NULL
+  interest_earned : decimal(15,2) NULL
+  description : text NULL
+  notes : text NULL
+  created_at : timestamp DEFAULT CURRENT_TIMESTAMP
+  updated_at : timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  --
+  INDEX idx_uuid (uuid)
+  INDEX idx_account_id (account_id)
+  INDEX idx_type (type)
+  INDEX idx_transaction_date (transaction_date)
+  INDEX idx_amount (amount)
+}
+
+entity "personal_access_tokens" as e07 {
+  *PK(id) : bigint <<AUTO_INCREMENT>>
+  --
+  *tokenable_type : varchar(255)
+  *FK(tokenable_id) : bigint
+  *name : varchar(255)
+  *token : varchar(64) <<UNIQUE>>
+  abilities : text NULL
+  last_used_at : timestamp NULL
+  expires_at : timestamp NULL
+  created_at : timestamp DEFAULT CURRENT_TIMESTAMP
+  updated_at : timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  --
+  INDEX idx_tokenable (tokenable_type, tokenable_id)
+  INDEX idx_token (token)
+}
+
+' Relationships
+e01 ||--o{ e03 : "has roles"
+e02 ||--o{ e03 : "assigned to"
+e01 ||--o{ e05 : "owns"
+e04 ||--o{ e05 : "has type"
+e05 ||--o{ e06 : "has transactions"
+e01 ||--o{ e07 : "has tokens"
+
+@enduml

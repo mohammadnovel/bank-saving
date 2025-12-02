@@ -1,0 +1,60 @@
+@startuml Withdraw Sequence Diagram
+actor Customer
+participant "API" as API
+participant "AccountController" as Controller
+participant "Account" as Account
+participant "DepositoType" as DepositoType
+participant "Transaction" as Transaction
+database "Database" as DB
+
+Customer -> API: POST /api/accounts/withdraw
+activate API
+
+API -> Controller: withdraw(request)
+activate Controller
+
+Controller -> Controller: validate(account_id, withdraw_date)
+
+Controller -> Account: findOrFail(account_id)
+activate Account
+Account -> DB: SELECT * FROM accounts
+DB --> Account: account data
+Account --> Controller: account
+deactivate Account
+
+Controller -> Controller: check if status == 'closed'
+
+alt Account already closed
+    Controller --> API: 422 Unprocessable Entity
+    API --> Customer: Error: Account already closed
+else Account is active
+    Controller -> DepositoType: get yearly_return
+    activate DepositoType
+    DepositoType --> Controller: yearly_return
+    deactivate DepositoType
+    
+    Controller -> Controller: calculate months
+    Controller -> Controller: endingBalance = startBalance * months * (yearlyReturn / 12)
+    
+    Controller -> Transaction: create(withdraw transaction)
+    activate Transaction
+    Transaction -> DB: INSERT INTO transactions
+    DB --> Transaction: success
+    Transaction --> Controller: transaction
+    deactivate Transaction
+    
+    Controller -> Account: update(status = 'closed', balance = 0)
+    activate Account
+    Account -> DB: UPDATE accounts
+    DB --> Account: success
+    Account --> Controller: updated account
+    deactivate Account
+    
+    Controller --> API: 200 OK with withdrawal details
+    API --> Customer: Success with ending balance
+end
+
+deactivate Controller
+deactivate API
+
+@enduml
